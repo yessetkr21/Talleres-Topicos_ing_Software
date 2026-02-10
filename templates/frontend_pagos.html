@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagos Motos Yamaha - Colombia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0066cc 0%, #003d7a 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #0066cc;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0066cc;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #0052a3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .resultado.exito {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .resultado.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .resultado h3 {
+            margin-bottom: 10px;
+        }
+
+        .resultado p {
+            margin: 5px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0066cc;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏍️ Motos Yamaha Colombia</h1>
+        <p class="subtitle">Sistema de Procesamiento de Pagos</p>
+
+        <div class="info-box">
+            <p><strong>ℹ️ Información:</strong></p>
+            <p>• Se aplica IVA del 19%</p>
+            <p>• Seguro opcional del 3%</p>
+            <p>• Hasta 60 cuotas disponibles</p>
+        </div>
+
+        <form id="pagoForm">
+            <div class="form-group">
+                <label for="cliente_id">ID Cliente:</label>
+                <input type="number" id="cliente_id" name="cliente_id" required 
+                       placeholder="Ej: 123" min="1">
+            </div>
+
+            <div class="form-group">
+                <label for="moto_id">ID Moto:</label>
+                <input type="number" id="moto_id" name="moto_id" required 
+                       placeholder="Ej: 45" min="1">
+            </div>
+
+            <div class="form-group">
+                <label for="precio">Precio (COP):</label>
+                <input type="number" id="precio" name="precio" required 
+                       placeholder="Ej: 35000000" min="1000000" step="100000">
+            </div>
+
+            <div class="form-group">
+                <label for="metodo_pago">Método de Pago:</label>
+                <select id="metodo_pago" name="metodo_pago" required>
+                    <option value="">Seleccione...</option>
+                    <option value="PSE">PSE - Pagos Seguros en Línea</option>
+                    <option value="TARJETA">Tarjeta de Crédito</option>
+                    <option value="NEQUI">Nequi</option>
+                    <option value="EFECTY">Efecty</option>
+                    <option value="DAVIPLATA">DaviPlata</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="cuotas">Número de Cuotas:</label>
+                <select id="cuotas" name="cuotas" required>
+                    <option value="1">1 cuota (De contado)</option>
+                    <option value="3">3 cuotas</option>
+                    <option value="6">6 cuotas</option>
+                    <option value="12">12 cuotas</option>
+                    <option value="24">24 cuotas</option>
+                    <option value="36">36 cuotas</option>
+                    <option value="48">48 cuotas</option>
+                    <option value="60">60 cuotas</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="incluir_seguro" name="incluir_seguro">
+                    <label for="incluir_seguro" style="margin: 0;">Incluir Seguro Todo Riesgo (3%)</label>
+                </div>
+            </div>
+
+            <button type="submit">💳 Procesar Pago</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Procesando pago...</p>
+        </div>
+
+        <div class="resultado" id="resultado">
+            <h3 id="resultadoTitulo"></h3>
+            <div id="resultadoContenido"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('pagoForm');
+        const loading = document.getElementById('loading');
+        const resultado = document.getElementById('resultado');
+        const resultadoTitulo = document.getElementById('resultadoTitulo');
+        const resultadoContenido = document.getElementById('resultadoContenido');
+
+        // URL de la API (ajusta según tu configuración)
+        const API_URL = 'http://localhost:8000/api/pagos/procesar/';
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Obtener datos del formulario
+            const datos = {
+                cliente_id: parseInt(document.getElementById('cliente_id').value),
+                moto_id: parseInt(document.getElementById('moto_id').value),
+                precio: document.getElementById('precio').value,
+                metodo_pago: document.getElementById('metodo_pago').value,
+                cuotas: parseInt(document.getElementById('cuotas').value),
+                incluir_seguro: document.getElementById('incluir_seguro').checked,
+                tipo_pasarela: 'simulada'
+            };
+
+            // Mostrar loading
+            loading.style.display = 'block';
+            resultado.style.display = 'none';
+            form.querySelector('button').disabled = true;
+
+            try {
+                // Hacer petición a la API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                const result = await response.json();
+
+                // Ocultar loading
+                loading.style.display = 'none';
+                form.querySelector('button').disabled = false;
+
+                // Mostrar resultado
+                resultado.style.display = 'block';
+
+                if (result.exito) {
+                    resultado.className = 'resultado exito';
+                    resultadoTitulo.textContent = '✅ Pago Procesado Exitosamente';
+                    resultadoContenido.innerHTML = `
+                        <p><strong>ID de Pago:</strong> ${result.pago_id}</p>
+                        <p><strong>ID de Transacción:</strong> ${result.transaccion_id}</p>
+                        <p><strong>Método de Pago:</strong> ${result.metodo_pago}</p>
+                        <p><strong>Total a Pagar:</strong> $${formatearPrecio(result.total)} COP</p>
+                        <p><strong>Cuotas:</strong> ${result.cuotas}</p>
+                        <p><strong>Cuota Mensual:</strong> $${formatearPrecio(result.cuota_mensual)} COP</p>
+                        <p><strong>Código de Autorización:</strong> ${result.codigo_autorizacion}</p>
+                        <p><strong>Mensaje:</strong> ${result.mensaje}</p>
+                    `;
+                } else {
+                    resultado.className = 'resultado error';
+                    resultadoTitulo.textContent = '❌ Error al Procesar Pago';
+                    resultadoContenido.innerHTML = `
+                        <p><strong>Mensaje:</strong> ${result.mensaje}</p>
+                    `;
+                }
+
+            } catch (error) {
+                loading.style.display = 'none';
+                form.querySelector('button').disabled = false;
+                resultado.style.display = 'block';
+                resultado.className = 'resultado error';
+                resultadoTitulo.textContent = '❌ Error de Conexión';
+                resultadoContenido.innerHTML = `
+                    <p><strong>Error:</strong> No se pudo conectar con el servidor.</p>
+                    <p>Asegúrate de que el servidor Django esté corriendo en ${API_URL}</p>
+                    <p><strong>Detalles:</strong> ${error.message}</p>
+                `;
+            }
+        });
+
+        // Función para formatear precios
+        function formatearPrecio(precio) {
+            return new Intl.NumberFormat('es-CO').format(precio);
+        }
+
+        // Calcular y mostrar estimado del total
+        const precioInput = document.getElementById('precio');
+        const seguroCheckbox = document.getElementById('incluir_seguro');
+
+        function calcularEstimado() {
+            const precio = parseFloat(precioInput.value) || 0;
+            const incluirSeguro = seguroCheckbox.checked;
+
+            if (precio > 0) {
+                const iva = precio * 0.19;
+                const seguro = incluirSeguro ? precio * 0.03 : 0;
+                const total = precio + iva + seguro;
+
+                console.log(`Estimado: Precio: $${formatearPrecio(precio)}, IVA: $${formatearPrecio(iva)}, Seguro: $${formatearPrecio(seguro)}, Total: $${formatearPrecio(total)}`);
+            }
+        }
+
+        precioInput.addEventListener('input', calcularEstimado);
+        seguroCheckbox.addEventListener('change', calcularEstimado);
+    </script>
+</body>
+</html>
